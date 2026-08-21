@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Hunt</title>
+<link rel="icon" type="image/png" href="logo.png?v=2">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="shell">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" class="brand-mark" style="padding: 0; object-fit: cover; background: transparent; border: none;">
+      <div>
+        <h1>Job Hunt</h1>
+        <p>Ketolak satu daftar seribu.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-icon" id="notifBtn" title="Notifications" style="position:relative;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span id="notifBadge" style="display:none; position:absolute; top:-2px; right:-2px; background:#ef4444; color:white; font-size:10px; border-radius:50%; padding:2px 6px; font-weight:bold;">0</span>
+      </button>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle dark mode"></button>
+ 
+      <div id="tracker-actions" style="display: flex; gap: 8px;">
+        <label class="btn" for="importFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span class="label">Import</span>
+        </label>
+        <input type="file" id="importFile" accept=".csv">
+        <button class="btn" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9m0 12l-4-4m4 4l4-4M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2"/></svg>
+          <span class="label">Export</span>
+        </button>
+        <button class="btn btn-dark" id="addBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="label"> Add application</span>
+        </button>
+      </div>
+      <div id="wishlist-actions" style="display: none; gap: 8px;">
+        <label class="btn" for="importWishlistFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span class="label">Import</span>
+        </label>
+        <input type="file" id="importWishlistFile" accept=".csv">
+        <button class="btn" id="exportWishlistBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9m0 12l-4-4m4 4l4-4M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2"/></svg>
+          <span class="label">Export</span>
+        </button>
+        <button class="btn btn-dark" id="addWishlistBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="label"> Add Wishlist</span>
+        </button>
+      </div>
+
+      <div id="directory-actions" style="display: none; gap: 8px;">
+        <label class="btn" for="importDirectoryFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span class="label">Import</span>
+        </label>
+        <input type="file" id="importDirectoryFile" accept=".csv">
+        <button class="btn" id="exportDirectoryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9m0 12l-4-4m4 4l4-4M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2"/></svg>
+          <span class="label">Export</span>
+        </button>
+        <button class="btn btn-dark" id="addDirectoryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="label"> Add Company</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sistem Tabs -->
+  <div class="tabs-container">
+    <button class="tab-btn active" data-target="tab-active">Active Tracker</button>
+    <button class="tab-btn" data-target="tab-wishlist">Wishlist</button>
+    <button class="tab-btn" data-target="tab-directory">Company Directory</button>
+  </div>
+
+  <!-- Tab 1: Active Tracker -->
+  <div id="tab-active" class="tab-content active">
+    <div class="stat-grid" id="statGrid"></div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>By job type</h2>
+          <span id="typeTotal"></span>
+        </div>
+        <div class="chart-box"><canvas id="typeChart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Progress breakdown</h2>
+          <span id="progressTotal"></span>
+        </div>
+        <div class="chart-box"><canvas id="progressChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Smart Insight Panel (AI Lite) -->
+    <div class="insight-panel" id="insightPanel" style="display:none; margin-bottom: 20px; padding: 16px 20px; background: linear-gradient(135deg, var(--surface), var(--surface-2)); border: 1px solid var(--warn); border-left: 4px solid var(--warn); border-radius: var(--radius); box-shadow: var(--shadow-sm);">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 8px;">
+        <span style="font-size: 18px;">💡</span>
+        <h3 style="margin:0; font-size: 14px; font-weight: 700; color: var(--text);">Smart Insights</h3>
+      </div>
+      <p id="insightText" style="margin:0; font-size: 13px; color: var(--text-soft); line-height: 1.5; font-weight: 500;"></p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Search company or program… (Ctrl+/)">
+      </div>
+      <select class="filter-select" id="filterType"></select>
+      <select class="filter-select" id="filterReff"></select>
+      <select class="filter-select" id="filterProgress"></select>
+      <button class="btn" id="clearFilters" style="display:none;">Clear filters</button>
+      <div class="toolbar-count" id="resultCount"></div>
+      
+      <!-- TOMBOL TOGGLE VIEW -->
+      <div style="display:flex; gap:4px; margin-left: 8px; border-left: 1px solid var(--border); padding-left: 12px;">
+        <button class="btn btn-icon active" id="btnTableView" title="Table View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></button>
+        <button class="btn btn-icon" id="btnBoardView" title="Kanban Board View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Data Panel (Table / Board) -->
+    <div class="table-panel" id="dataPanel">
+      <div class="table-scroll" id="tableContainer">
+        <table>
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      
+      <!-- Tampilan Papan Kanban -->
+      <div class="kanban-board" id="kanbanContainer" style="display:none;"></div>
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        <p id="emptyText">No applications yet — add your first one to get started.</p>
+        <button class="btn btn-dark" id="emptyAddBtn">Add application (Alt+N)</button>
+      </div>
+      
+      <!-- Pagination khusus Tabel -->
+      <div class="pagination" id="paginationControls" style="display:none;">
+        <div id="pageInfo" style="color: var(--text-mute); font-weight: 500;">Page 1 of 1</div>
+        <div class="page-controls">
+          <button class="btn-page" id="prevPage">Previous</button>
+          <div id="pageNumbers" style="display:flex; gap:4px;"></div>
+          <button class="btn-page" id="nextPage">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Wishlist -->
+  <div id="tab-wishlist" class="tab-content">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchWishlist" placeholder="Cari incaran wishlist...">
+      </div>
+      <div class="toolbar-count" id="wishlistCount"></div>
+    </div>
+
+    <div class="table-panel">
+      <div class="table-scroll">
+        <table class="tracker-table" id="wishlistTable">
+          <thead>
+            <tr>
+              <th>No</th><th>COMPANY</th><th>PROGRAM</th><th>LINK LOKER</th><th>DEADLINE</th><th>NOTES</th><th style="text-align: center;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="wishlistBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="wishlistPagination" style="display:none;">
+        <div id="wishlistPageInfo" style="color: var(--text-mute); font-weight: 500;">Page 1 of 1</div>
+        <div class="page-controls">
+          <button class="btn-page" id="prevWishlistPage">Previous</button>
+          <div id="wishlistPageNumbers" style="display:flex; gap:4px;"></div>
+          <button class="btn-page" id="nextWishlistPage">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Company Directory -->
+  <div id="tab-directory" class="tab-content">
+    <div class="table-panel" style="background:transparent; border:none; box-shadow:none;">
+      <div class="table-scroll" style="overflow-y:visible; padding: 10px 4px;">
+        <table class="playful-table" id="directoryTable">
+          <thead>
+            <tr>
+              <th style="width: 40px; text-align:center;">No</th>
+              <th>NAMA COMPANY</th>
+              <th>CAREER PORTAL</th>
+              <th>INSTAGRAM CAREER</th>
+              <th style="text-align: center;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="directoryBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="directoryPagination" style="display:none; margin-top:12px; border-radius:12px;">
+        <div id="directoryPageInfo" style="color: var(--text-mute); font-weight: 500;">Page 1 of 1</div>
+        <div class="page-controls">
+          <button class="btn-page" id="prevDirPage">Previous</button>
+          <div id="directoryPageNumbers" style="display:flex; gap:4px;"></div>
+          <button class="btn-page" id="nextDirPage">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal-box">
+    <div class="modal-title">Penolakan Bukanlah Akhir</div>
+    <div class="modal-desc">Istirahatlah sejenak, kamu sudah berjuang maksimal hari ini. Yuk, evaluasi sedikit untuk lompatan yang lebih tinggi!</div>
+    <textarea class="modal-textarea" id="rejectNoteInput" placeholder="Type Here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-modal btn-cancel" id="cancelReject">Batal</button>
+      <button class="btn-modal btn-save" id="saveReject">Simpan Evaluasi</button>
+    </div>
+  </div>
+</div>
+
+  <div class="modal-overlay" id="reminderModal">
+    <div class="modal-box">
+      <div class="modal-title">Set Reminder 🗓️</div>
+      <div class="modal-desc">Kapan jadwal pengumuman atau tes selanjutnya?</div>
+      <input type="date" class="cell-input" id="reminderDateInput" style="margin-bottom:12px; width:100%; box-sizing:border-box;">
+      <textarea class="modal-textarea" id="reminderNoteInput" placeholder="Type Here..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-modal btn-cancel" id="cancelReminder">Batal</button>
+        <button class="btn-modal btn-save" id="saveReminder">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="notifCenterModal">
+    <div class="modal-box" style="max-width: 450px;">
+      <div class="modal-title">Notification</div>
+      <div class="modal-desc" style="margin-bottom:16px;">Jadwal dan pengumuman hari ini.</div>
+      <div id="notifList" style="max-height: 300px; overflow-y: auto; display:flex; flex-direction:column; gap:12px; text-align: left;">
+      </div>
+
+      <div class="modal-actions" style="margin-top:24px;">
+        <button class="btn-modal btn-cancel" id="closeNotifCenter" style="width:100%;">Tutup</button>
+      </div>
+    </div>
+  </div>
+<script src="script.js"></script>
+</body>
+</html>
