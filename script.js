@@ -449,7 +449,7 @@
     const filteredW = wishlistData.filter(r => (r.company || '').toLowerCase().includes(filterWishlist) || (r.program || '').toLowerCase().includes(filterWishlist));
     if ($('wishlistCount')) $('wishlistCount').textContent = `${filteredW.length} of ${wishlistData.length}`;
 
-    if (filteredW.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-mute); padding: 32px;">Kosong bro. Cari lagi atau ganti kata kuncinya! 🎯</td></tr>`; $('wishlistPagination').style.display = 'none'; return; }
+    if (filteredW.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-mute); padding: 32px;">Tidak ada wishlist perusahaan</td></tr>`; $('wishlistPagination').style.display = 'none'; return; }
 
     $('wishlistPagination').style.display = 'flex';
     const totalPages = Math.ceil(filteredW.length / itemsPerPage); if (wishlistPage > totalPages) wishlistPage = totalPages || 1;
