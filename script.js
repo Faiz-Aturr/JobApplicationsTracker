@@ -515,7 +515,7 @@
 
   function renderDirectory() {
     const tbody = document.getElementById('directoryBody'); tbody.innerHTML = '';
-    if (directoryData.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-mute); padding: 32px; border:1px solid var(--border); border-radius:12px; background:var(--surface);">Belum ada data perusahaan. Mulai bangun relasimu! 🏢</td></tr>`; $('directoryPagination').style.display = 'none'; return; }
+    if (directoryData.length === 0) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-mute); padding: 32px; border:1px solid var(--border); border-radius:12px; background:var(--surface);">Belum ada data perusahaan. </td></tr>`; $('directoryPagination').style.display = 'none'; return; }
 
     $('directoryPagination').style.display = 'flex';
     const totalPages = Math.ceil(directoryData.length / itemsPerPage); if (directoryPage > totalPages) directoryPage = totalPages || 1;
