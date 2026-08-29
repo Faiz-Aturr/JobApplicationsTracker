@@ -8,6 +8,10 @@ All application data is stored locally in the browser using **localStorage**, so
 
 ---
 
+## Live Demo
+
+🔗 [Open Job Applications Tracker](https://faiz-aturr.github.io/JobApplicationsTracker/)
+
 ## Preview
 
 ![Job Applications Tracker Dashboard](images/job_tracker_dashboard.png)
