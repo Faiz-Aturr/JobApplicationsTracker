@@ -1,69 +1,211 @@
 (function() {
-  const typeOptions = ['Intern', 'Fulltime', 'Contract', 'MT', 'Freelance'];
-  const reffOptions = ['LinkedIn', 'Kitalulus', 'Friends', 'Mum', 'Deals', 'Other'];
-  const progressOptions = ['Submitted', 'Emailed Back', 'Assesment', 'HR - Intv', 'User - Intv', 'LGD', 'MCU', 'Not Proceed', 'Rejected', 'Offering'];
+  const typeOptions = ['Intern', 'Full-time', 'Contract', 'MT', 'Freelance'];
+
+  const reffOptions = [
+    'LinkedIn',
+    'Kitalulus',
+    'Friends',
+    'Mum',
+    'Deals',
+    'Other'
+  ];
+
+  const progressOptions = [
+    'Submitted',
+    'Emailed Back',
+    'Assessment',
+    'HR Interview',
+    'User Interview',
+    'LGD',
+    'MCU',
+    'Not Proceed',
+    'Rejected',
+    'Offering'
+  ];
 
   const progressDescriptions = {
     'Unassigned': 'Status default, belum ada pergerakan.',
     'Submitted': 'Lamaran sudah berhasil dikirim, menunggu screening CV.',
     'Emailed Back': 'Perusahaan sudah merespons via email (kelengkapan/info lanjutan).',
-    'Assesment': 'Berada di tahap tes (psikotes, teknikal, coding, dll).',
-    'HR - Intv': 'Wawancara dengan HR terkait karakter, culture fit, dan gaji.',
-    'User - Intv': 'Wawancara dengan User/Manajer terkait hal teknis dan skill.',
+    'Assessment': 'Berada di tahap tes (psikotes, teknikal, coding, dll).',
+    'HR Interview': 'Wawancara dengan HR terkait karakter, culture fit, dan gaji.',
+    'User Interview': 'Wawancara dengan User/Manajer terkait hal teknis dan skill.',
     'LGD': 'Tahap Leaderless Group Discussion (Diskusi Kelompok).',
     'MCU': 'Medical Check Up, pemeriksaan riwayat kesehatan sebelum penawaran final.',
     'Not Proceed': 'Proses berhenti di tengah jalan atau lowongan ditutup.',
     'Rejected': 'Sayang sekali, belum lolos di tahap seleksi kali ini.',
-    'Offering': 'Lolos semua tahap dan mendapat Offering Letter.',
+    'Offering': 'Lolos semua tahap dan mendapat Offering Letter.'
   };
 
   const progressBadge = {
-    'Submitted': 'badge-slate', 'Emailed Back': 'badge-slate', 'Assesment': 'badge-warn',
-    'HR - Intv': 'badge-warn', 'User - Intv': 'badge-warn', 'LGD': 'badge-warn', 'MCU': 'badge-warn',
-    'Not Proceed': 'badge-neutral', 'Rejected': 'badge-bad', 'Offering': 'badge-good'
+    'Submitted': 'badge-slate',
+    'Emailed Back': 'badge-slate',
+    'Assessment': 'badge-warn',
+    'HR Interview': 'badge-warn',
+    'User Interview': 'badge-warn',
+    'LGD': 'badge-warn',
+    'MCU': 'badge-warn',
+    'Not Proceed': 'badge-neutral',
+    'Rejected': 'badge-bad',
+    'Offering': 'badge-good'
   };
 
-  const GRAY_RAMP = ['#27272a', '#52525b', '#71717a', '#a1a1aa', '#c8c8ce', '#dcdce0', '#eceef0'];
-  const GRAY_RAMP_DARK = ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46', '#2b2b30'];
+  const GRAY_RAMP = [
+    '#27272a',
+    '#52525b',
+    '#71717a',
+    '#a1a1aa',
+    '#c8c8ce',
+    '#dcdce0',
+    '#eceef0'
+  ];
 
+  const GRAY_RAMP_DARK = [
+    '#f4f4f5',
+    '#d4d4d8',
+    '#a1a1aa',
+    '#71717a',
+    '#52525b',
+    '#3f3f46',
+    '#2b2b30'
+  ];
+
+
+  // =========================================================
   // Global States & Pagination
-  let data = [];
-  let wishlistData = JSON.parse(localStorage.getItem('wishlistData')) || [];
-  let directoryData = JSON.parse(localStorage.getItem('directoryData')) || [];
+  // =========================================================
 
-  let currentPage = 1; let wishlistPage = 1; let directoryPage = 1;
-  let activeView = localStorage.getItem('jobTrackerView') || 'table';
+  let data = [];
+
+  let wishlistData =
+    JSON.parse(localStorage.getItem('wishlistData')) || [];
+
+  let directoryData =
+    JSON.parse(localStorage.getItem('directoryData')) || [];
+
+  let currentPage = 1;
+  let wishlistPage = 1;
+  let directoryPage = 1;
+
+  let activeView =
+    localStorage.getItem('jobTrackerView') || 'table';
+
   const itemsPerPage = 10;
 
-  let sortKey = null, sortDir = 1;
+  let sortKey = null;
+  let sortDir = 1;
+
   let filterWishlist = '';
-  let filters = { q: '', type: '', reff: '', progress: '' };
-  let progressChart = null, typeChart = null;
+
+  let filters = {
+    q: '',
+    type: '',
+    reff: '',
+    progress: ''
+  };
+
+  let progressChart = null;
+  let typeChart = null;
+
   let storageReady = true;
 
   const $ = id => document.getElementById(id);
 
-  /* ---------------- storage ---------------- */
-  async function loadData() {
-    try {
-      const r = localStorage.getItem('applications');
-      if (r) data = JSON.parse(r);
-    } catch (e) { }
+
+  // =========================================================
+  // Legacy Data Migration
+  // =========================================================
+
+  function migrateLegacyRecord(item) {
+    const progressMap = {
+      'Assesment': 'Assessment',
+      'HR - Intv': 'HR Interview',
+      'User - Intv': 'User Interview'
+    };
+
+    const typeMap = {
+      'Fulltime': 'Full-time'
+    };
+
+    return {
+      ...item,
+      progress: progressMap[item.progress] || item.progress,
+      type: typeMap[item.type] || item.type
+    };
   }
 
-  async function persist(showToast) {
+
+  // =========================================================
+  // Storage
+  // =========================================================
+
+  async function loadData() {
     try {
-      localStorage.setItem('applications', JSON.stringify(data));
-      if (showToast) toast('Saved');
+      const storedData = localStorage.getItem('applications');
+
+      if (!storedData) {
+        data = [];
+        return;
+      }
+
+      const parsedData = JSON.parse(storedData);
+
+      if (!Array.isArray(parsedData)) {
+        data = [];
+        return;
+      }
+
+      data = parsedData.map(migrateLegacyRecord);
+
+      localStorage.setItem(
+        'applications',
+        JSON.stringify(data)
+      );
+
     } catch (e) {
+      console.error('Failed to load application data:', e);
+      data = [];
       storageReady = false;
-      if (showToast) toast('Could not save');
     }
   }
 
-  function persistWishlist() { localStorage.setItem('wishlistData', JSON.stringify(wishlistData)); }
-  function persistDirectory() { localStorage.setItem('directoryData', JSON.stringify(directoryData)); }
 
+  async function persist(showToast) {
+    try {
+      localStorage.setItem(
+        'applications',
+        JSON.stringify(data)
+      );
+
+      if (showToast) {
+        toast('Saved');
+      }
+
+    } catch (e) {
+      storageReady = false;
+
+      if (showToast) {
+        toast('Could not save');
+      }
+    }
+  }
+
+
+  function persistWishlist() {
+    localStorage.setItem(
+      'wishlistData',
+      JSON.stringify(wishlistData)
+    );
+  }
+
+
+  function persistDirectory() {
+    localStorage.setItem(
+      'directoryData',
+      JSON.stringify(directoryData)
+    );
+  }
+  
   /* ---------------- helpers ---------------- */
   function toast(msg) {
     const stack = $('toastStack');
@@ -580,6 +722,76 @@
     persistDirectory(); renderDirectory();
   });
 
+  /* ---------------- DELETE ALL ---------------- */
+  async function deleteAllApplications() {
+    if (data.length === 0) {
+      toast('No applications to delete');
+      return;
+    }
+
+    const ok = await confirmModal(
+      'Delete all applications?',
+      `This will permanently delete all ${data.length} applications. This action cannot be undone.`
+    );
+    if (!ok) return;
+
+    data = [];
+    currentPage = 1;
+    filters = { q: '', type: '', reff: '', progress: '' };
+
+    $('searchInput').value = '';
+    $('filterType').value = '';
+    $('filterReff').value = '';
+    $('filterProgress').value = '';
+
+    await persist(false);
+    renderAll();
+    checkNotifications();
+    toast('All applications deleted');
+  }
+
+  async function deleteAllWishlist() {
+    if (wishlistData.length === 0) {
+      toast('Wishlist is already empty');
+      return;
+    }
+
+    const ok = await confirmModal(
+      'Delete all wishlist items?',
+      `This will permanently delete all ${wishlistData.length} wishlist items. This action cannot be undone.`
+    );
+    if (!ok) return;
+
+    wishlistData = [];
+    wishlistPage = 1;
+    filterWishlist = '';
+    if ($('searchWishlist')) $('searchWishlist').value = '';
+
+    persistWishlist();
+    renderWishlist();
+    toast('Wishlist cleared');
+  }
+
+  async function deleteAllDirectory() {
+    if (directoryData.length === 0) {
+      toast('Company Directory is already empty');
+      return;
+    }
+
+    const ok = await confirmModal(
+      'Delete all companies?',
+      `This will permanently delete all ${directoryData.length} companies from the directory. This action cannot be undone.`
+    );
+    if (!ok) return;
+
+    directoryData = [];
+    directoryPage = 1;
+
+    persistDirectory();
+    renderDirectory();
+    toast('Company Directory cleared');
+  }
+
   /* ---------------- reject modal ---------------- */
   let activeRejectRow = null; let activeRejectSelect = null;
   function openRejectModal(row, selectElement) { activeRejectRow = row; activeRejectSelect = selectElement; $('rejectNoteInput').value = row.rejectNote || ''; $('rejectModal').classList.add('active'); $('rejectNoteInput').focus(); }
@@ -596,8 +808,8 @@
   /* ---------------- stats & charts & csv ---------------- */
   function renderStats() {
     const total = data.length;
-    const waiting = data.filter(r => ['Submitted', 'Emailed Back', 'Assesment', 'HR - Intv', 'User - Intv', 'LGD', 'MCU'].includes(r.progress)).length;
-    const onProcess = data.filter(r => ['Assesment', 'HR - Intv', 'User - Intv', 'LGD', 'MCU'].includes(r.progress)).length;
+    const waiting = data.filter(r => ['Submitted', 'Emailed Back', 'Assessment', 'HR Interview', 'User Interview', 'LGD', 'MCU'].includes(r.progress)).length;
+    const onProcess = data.filter(r => ['Assessment', 'HR Interview', 'User Interview', 'LGD', 'MCU'].includes(r.progress)).length;
     const offering = data.filter(r => r.progress === 'Offering').length;
     const closed = data.filter(r => ['Rejected', 'Not Proceed'].includes(r.progress)).length;
 
@@ -779,6 +991,12 @@
         return;
       }
       
+      const header = lines[0].toLowerCase();
+      if (!header.includes('progress') || !header.includes('location')) {
+        toast('❌ Salah file! Ini bukan CSV Active Tracker.');
+        return;
+      }
+
       const rowsToAdd = lines.slice(1).map(line => {
         const [company, program, location, type, reff, date, progress, rejectNote, reminderDate, reminderNote] = parseCSVLine(line);
         return {
@@ -834,6 +1052,13 @@
         toast('No rows found in file');
         return;
       }
+      
+      const header = lines[0].toLowerCase();
+      if (!header.includes('deadline') || !header.includes('link')) {
+        toast('❌ Salah file! Ini bukan CSV Wishlist.');
+        return;
+      }
+
       const rowsToAdd = lines.slice(1).map(line => {
         const [company, program, link, deadline, notes] = parseCSVLine(line);
         return {
@@ -882,6 +1107,13 @@
         toast('No rows found in file');
         return;
       }
+      
+      const header = lines[0].toLowerCase();
+      if (!header.includes('instagram') || !header.includes('portal')) {
+        toast('❌ Salah file! Ini bukan CSV Directory.');
+        return;
+      }
+
       const rowsToAdd = lines.slice(1).map(line => {
         const [company, portal, instagram] = parseCSVLine(line);
         return {
@@ -1012,7 +1244,7 @@
         ['cv', 'resume', 'portofolio', 'porto', 'kandidat', 'kalah saing', 'pengalaman', 'belum sesuai', 'kualifikasi', 'format', 'ats'],
 
       'Tahap Tes (Psikotes, Bahasa, Pengetahuan)':
-        ['tes', 'psikotes', 'inggris', 'english', 'toefl', 'pengetahuan umum', 'assessment', 'assesment', 'logika', 'logic', 'gagal tes', 'skor'],
+        ['tes', 'psikotes', 'inggris', 'english', 'toefl', 'pengetahuan umum', 'assessment', 'Assessment', 'logika', 'logic', 'gagal tes', 'skor'],
 
       'Interview (HR & User/Teknis)':
         ['wawancara', 'interview', 'hr', 'user', 'kuliah', 'pengalaman', 'teknis', 'tools', 'excel', 'python', 'sql', 'looker', 'tableau', 'power bi', 'powerbi', 'data analyst', 'algoritma', 'k-means', 'machine learning', 'menjawab', 'ngeblank', 'gugup', 'studi kasus', 'praktek'],
@@ -1069,12 +1301,18 @@
     } else {
       $('btnBoardView').classList.add('active'); $('btnTableView').classList.remove('active');
       $('btnBoardView').style.background = 'var(--surface)'; $('btnTableView').style.background = 'transparent';
-      $('kanbanContainer').style.display = 'flex'; $('tableContainer').style.display = 'none';
+      $('tableContainer').style.display = 'none';
 
       const hasData = getFiltered().length > 0;
       $('emptyState').style.display = hasData ? 'none' : 'block';
       $('paginationControls').style.display = 'none';
-      if (hasData) renderBoard();
+      
+      if (hasData) {
+        $('kanbanContainer').style.display = 'flex';
+        renderBoard();
+      } else {
+        $('kanbanContainer').style.display = 'none';
+      }
     }
   }
 
@@ -1084,6 +1322,9 @@
 
   /* ---------------- KABEL TOMBOL UTAMA (EVENT LISTENERS) 🔌 ---------------- */
   $('addBtn').addEventListener('click', addRow);
+  $('deleteAllBtn').addEventListener('click', deleteAllApplications);
+  $('deleteAllWishlistBtn').addEventListener('click', deleteAllWishlist);
+  $('deleteAllDirectoryBtn').addEventListener('click', deleteAllDirectory);
   $('prevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
   $('nextPage').addEventListener('click', () => { currentPage++; renderTable(); });
 

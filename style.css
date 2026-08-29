@@ -111,6 +111,10 @@ body{
 .btn-dark:hover{opacity:.88; transform:translateY(-1px); box-shadow:var(--shadow);}
 .btn-dark:active{transform:scale(0.95);}
 
+.btn-danger{background:var(--bad-bg);color:var(--bad);border-color:var(--bad);}
+.btn-danger:hover{background:var(--bad);color:var(--surface);border-color:var(--bad);transform:translateY(-1px);box-shadow:var(--shadow-sm);}
+.btn-danger:active{transform:scale(0.95);}
+
 .btn-icon{padding:9px;width:36px;height:36px;justify-content:center;}
 .btn svg{width:14px;height:14px;flex-shrink:0;}
 
@@ -361,10 +365,10 @@ a[title="Buka Link"]:active, a[title="Buka Portal"]:active { transform: scale(0.
   padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; 
   min-height: 100px; 
 }
-.kanban-card {
-  background: var(--surface); padding: 16px; border-radius: 10px; border: 1px solid var(--border); 
-  cursor: grab; box-shadow: var(--shadow-sm); transition: all var(--snappy); position: relative;
-}
+  .kanban-card {
+    background: var(--surface); padding: 16px; border-radius: 10px; border: 1px solid var(--border); 
+    cursor: grab; box-shadow: var(--shadow-sm); transition: all var(--snappy); position: relative;
+  }
 .kanban-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--border-strong); }
 .kanban-card:active { cursor: grabbing; transform: scale(0.95); }
 .kanban-card.dragging { opacity: 0.4; transform: scale(0.95); box-shadow: none; }
